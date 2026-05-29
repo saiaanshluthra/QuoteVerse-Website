@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuoteVerse — Daily Inspiration & Wisdom</title>
+  <meta name="description" content="QuoteVerse delivers daily motivational, love, success, study, and wellness quotes. Discover mood-based recommendations, AI-generated quotes, voice narration, and beautiful quote cards." />
+  <meta name="keywords" content="motivational quotes, daily quotes, inspiration, success quotes, love quotes, wellness, AI quotes" />
+  <meta property="og:title" content="QuoteVerse — Daily Inspiration & Wisdom" />
+  <meta property="og:description" content="Your daily dose of cinematic, emotional, and deeply inspiring quotes." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ═══════════ PARTICLE CANVAS ════════════════════════════ -->
+<canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+<!-- ═══════════ NAVBAR ═══════════════════════════════════════ -->
+<header id="navbar" role="banner">
+  <nav class="nav-inner" aria-label="Main navigation">
+    <a href="#hero" class="nav-logo" aria-label="QuoteVerse Home">Quote<span>Verse</span></a>
+
+    <div class="nav-links" role="menubar">
+      <a href="#hero"              class="nav-link active" role="menuitem">Home</a>
+      <a href="#mood-section"      class="nav-link"        role="menuitem">Moods</a>
+      <a href="#explore"           class="nav-link"        role="menuitem">Explore</a>
+      <a href="#ai-section"        class="nav-link"        role="menuitem">AI Quotes</a>
+      <a href="#favorites-section" class="nav-link"        role="menuitem">Favorites</a>
+    </div>
+
+    <div class="nav-spacer"></div>
+
+    <div class="nav-actions">
+      <div class="streak-badge" onclick="document.getElementById('stats-section').scrollIntoView({behavior:'smooth'})" title="Your daily streak">
+        <span class="streak-fire">🔥</span>
+        <span id="nav-streak">0</span>
+      </div>
+
+      <button id="search-toggle" class="icon-btn" aria-label="Search quotes" title="Search (Ctrl+K)">🔍</button>
+      <button id="theme-toggle"  class="icon-btn" aria-label="Toggle theme"   title="Toggle dark/light" onclick="toggleTheme()">☀️</button>
+      <button id="auth-btn"      class="btn-primary"                           onclick="openAuthModal()">Sign In</button>
+    </div>
+  </nav>
+</header>
+
+<!-- ═══════════ SEARCH OVERLAY ══════════════════════════════ -->
+<div id="search-overlay" role="dialog" aria-modal="true" aria-label="Search quotes">
+  <div class="search-box">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input id="search-input" type="search" placeholder="Search quotes, authors, categories…" autocomplete="off" aria-label="Search quotes" />
+    <button id="search-close" aria-label="Close search">✕</button>
+  </div>
+  <div id="search-results" role="listbox" aria-label="Search results"></div>
+</div>
+
+<!-- ═══════════ HERO / QOTD ══════════════════════════════════ -->
+<main>
+<section id="hero" aria-labelledby="qotd-heading">
+  <div class="hero-bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="qotd-wrapper">
+    <div class="qotd-eyebrow animate-fadeInUp">
+      <span class="dot" aria-hidden="true"></span>
+      Quote of the Day
+      <span class="dot" aria-hidden="true"></span>
+    </div>
+
+    <div class="qotd-card" role="article">
+      <div id="qotd-category" class="qotd-category" aria-label="Quote category"></div>
+      <h1 id="qotd-heading" class="sr-only">Quote of the Day</h1>
+      <blockquote id="qotd-text" aria-live="polite"></blockquote>
+      <p id="qotd-author"></p>
+
+      <div class="qotd-actions" role="toolbar" aria-label="Quote actions">
+        <button id="btn-favorite" class="action-btn" onclick="toggleQOTDFav()" aria-label="Add to favorites">♡ Favorite</button>
+        <button id="btn-narrate"  class="action-btn" onclick="narrateQOTD()"  aria-label="Listen to quote">🔊 Listen</button>
+        <button                   class="action-btn" onclick="shareQOTD()"    aria-label="Share quote">↗️ Share</button>
+        <button                   class="action-btn" onclick="openQOTDImageModal()" aria-label="Create image">🖼️ Create Image</button>
+        <button                   class="action-btn" onclick="copyQOTD()"     aria-label="Copy quote">📋 Copy</button>
+      </div>
+    </div>
+
+    <div class="hero-meta" aria-label="Daily stats">
+      <div class="hero-meta-item">🔥 <strong id="hero-streak">0</strong> day streak</div>
+      <div class="hero-meta-item">❤️ <strong id="hero-favcount">0</strong> favorites</div>
+      <div class="hero-meta-item">📖 <strong id="hero-readcount">0</strong> quotes read</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint" onclick="document.getElementById('mood-section').scrollIntoView({behavior:'smooth'})" aria-label="Scroll to mood picker">
+    <span>Scroll to explore</span>
+    <span class="scroll-arrow">↓</span>
+  </div>
+</section>
+
+<!-- ═══════════ MOOD PICKER ══════════════════════════════════ -->
+<section id="mood-section" aria-labelledby="mood-heading">
+  <div class="section-header reveal">
+    <h2 id="mood-heading" class="section-title">
+      How are you feeling <span class="gradient-text">today?</span>
+    </h2>
+    <p class="section-sub">Let your mood guide your inspiration — we'll find the perfect quotes for you</p>
+  </div>
+  <div id="mood-grid" class="mood-grid reveal" role="group" aria-label="Mood selection"></div>
+</section>
+
+<!-- ═══════════ EXPLORE ══════════════════════════════════════ -->
+<section id="explore" aria-labelledby="explore-heading">
+  <div class="explore-header reveal">
+    <div>
+      <h2 id="explore-heading" class="section-title">
+        Explore <span class="gradient-text">Quotes</span>
+      </h2>
+      <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:6px">
+        Browse 120+ hand-picked quotes across every dimension of life
+      </p>
+    </div>
+    <div id="category-tabs" class="category-tabs" role="tablist" aria-label="Quote categories"></div>
+  </div>
+
+  <div id="quote-grid" class="quote-grid" role="feed" aria-label="Quote cards"></div>
+
+  <div style="text-align:center;margin-top:16px">
+    <button id="load-more-btn" class="load-more-btn" onclick="loadMore()" aria-label="Load more quotes">
+      <span>✦ Load More Quotes</span>
+      <span class="lm-count" style="font-size:0.78rem;color:var(--text-muted)">9 / 120</span>
+    </button>
+  </div>
+</section>
+
+<!-- ═══════════ AI QUOTE GENERATOR ═══════════════════════════ -->
+<section id="ai-section" aria-labelledby="ai-heading">
+  <div class="section-header reveal" style="margin-bottom:36px">
+    <h2 id="ai-heading" class="section-title">
+      AI-Powered <span class="gradient-text">Quote Generator</span>
+    </h2>
+    <p class="section-sub">Generate personalized quotes tailored to your topic, mood, and style — powered by AI</p>
+  </div>
+
+  <div class="ai-card reveal">
+    <div class="ai-badge">🤖 Powered by QuoteVerse AI</div>
+
+    <div class="ai-form">
+      <div class="form-group">
+        <label class="form-label" for="ai-category">Category</label>
+        <select id="ai-category" class="form-control">
+          <option value="motivational">💫 Motivational</option>
+          <option value="love">❤️ Love</option>
+          <option value="success">🏆 Success</option>
+          <option value="study">📚 Study</option>
+          <option value="wellness">🌿 Wellness</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ai-style">Style</label>
+        <select id="ai-style" class="form-control">
+          <option value="inspirational">✨ Inspirational</option>
+          <option value="philosophical">🧠 Philosophical</option>
+          <option value="poetic">🎭 Poetic</option>
+          <option value="humorous">😄 Humorous</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label class="form-label" for="ai-topic">Topic or Theme <span style="color:var(--text-muted);font-size:0.78rem">(optional)</span></label>
+        <input id="ai-topic" class="form-control" type="text"
+               placeholder="e.g. perseverance, morning routine, self-love, entrepreneurship…"
+               maxlength="80" />
+      </div>
+
+      <div class="form-group full" style="align-items:flex-start">
+        <button id="generate-btn" class="btn-primary" onclick="generateAIQuote()"
+                style="padding:16px 36px;font-size:1rem">
+          ✨ Generate Quote
+        </button>
+      </div>
+    </div>
+
+    <div id="ai-result" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ═══════════ STATS ══════════════════════════════════════════ -->
+<section id="stats-section" aria-labelledby="stats-heading">
+  <div class="section-header reveal" style="margin-bottom:36px">
+    <h2 id="stats-heading" class="section-title">
+      Your <span class="gradient-text">Journey</span>
+    </h2>
+    <p class="section-sub">Track your daily inspiration streak and growth</p>
+  </div>
+
+  <div class="stats-grid reveal">
+    <article id="stat-streak" class="stat-card" aria-label="Daily streak">
+      <span class="stat-icon">🔥</span>
+      <div class="stat-value">0</div>
+      <div class="stat-label">Day Streak</div>
+    </article>
+    <article id="stat-favorites" class="stat-card" aria-label="Favorites count" style="--stat-gradient:linear-gradient(90deg,#ec4899,#f43f5e)">
+      <span class="stat-icon">❤️</span>
+      <div class="stat-value">0</div>
+      <div class="stat-label">Favorites Saved</div>
+    </article>
+    <article id="stat-read" class="stat-card" aria-label="Quotes read" style="--stat-gradient:linear-gradient(90deg,#8b5cf6,#a78bfa)">
+      <span class="stat-icon">📖</span>
+      <div class="stat-value">0</div>
+      <div class="stat-label">Quotes Read</div>
+    </article>
+    <article id="stat-total" class="stat-card" aria-label="Total quotes" style="--stat-gradient:linear-gradient(90deg,#06b6d4,#10b981)">
+      <span class="stat-icon">🌟</span>
+      <div class="stat-value">120</div>
+      <div class="stat-label">Total Quotes</div>
+    </article>
+  </div>
+
+  <!-- Streak Calendar -->
+  <div class="reveal" style="margin-top:48px;max-width:600px;margin-left:auto;margin-right:auto">
+    <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--r-lg);padding:32px;text-align:center">
+      <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:20px">
+        🗓️ This Week's Visits
+      </h3>
+      <div id="streak-calendar" style="display:flex;justify-content:center;gap:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FAVORITES ══════════════════════════════════════ -->
+<section id="favorites-section" aria-labelledby="fav-heading">
+  <div class="section-header reveal" style="margin-bottom:36px">
+    <h2 id="fav-heading" class="section-title">
+      Your <span class="gradient-text">Favorites</span>
+    </h2>
+    <p class="section-sub">Quotes you've loved and saved for daily inspiration</p>
+  </div>
+  <div id="favorites-grid" class="reveal" role="feed" aria-label="Favorite quotes"></div>
+</section>
+
+<!-- ═══════════ FEATURES SHOWCASE ════════════════════════════ -->
+<section style="padding:80px 24px;max-width:1200px;margin:0 auto" aria-labelledby="features-heading">
+  <div class="section-header reveal" style="margin-bottom:48px">
+    <h2 id="features-heading" class="section-title">
+      Everything You Need to <span class="gradient-text">Grow Daily</span>
+    </h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px" class="reveal">
+    <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;transition:all 0.3s" onmouseover="this.style.transform='translateY(-6px)';this.style.borderColor='var(--glass-border)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+      <div style="font-size:2.5rem;margin-bottom:16px">🎯</div>
+      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:8px">Mood-Based Quotes</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Tell us how you feel and we deliver perfectly matched quotes to lift, motivate, or calm you.</p>
+    </div>
+    <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;transition:all 0.3s" onmouseover="this.style.transform='translateY(-6px)';this.style.borderColor='var(--glass-border)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+      <div style="font-size:2.5rem;margin-bottom:16px">🎵</div>
+      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:8px">Ambient Music</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Immerse in calming, focus-inducing ambient soundscapes generated live using Web Audio API.</p>
+    </div>
+    <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;transition:all 0.3s" onmouseover="this.style.transform='translateY(-6px)';this.style.borderColor='var(--glass-border)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+      <div style="font-size:2.5rem;margin-bottom:16px">🔊</div>
+      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:8px">Voice Narration</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Listen to any quote read aloud in a soothing voice, perfect for commutes or meditation.</p>
+    </div>
+    <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;transition:all 0.3s" onmouseover="this.style.transform='translateY(-6px)';this.style.borderColor='var(--glass-border)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+      <div style="font-size:2.5rem;margin-bottom:16px">🖼️</div>
+      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:8px">Quote Image Creator</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Transform any quote into a beautiful shareable image with 6 stunning visual themes.</p>
+    </div>
+    <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;transition:all 0.3s" onmouseover="this.style.transform='translateY(-6px)';this.style.borderColor='var(--glass-border)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+      <div style="font-size:2.5rem;margin-bottom:16px">🤖</div>
+      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:8px">AI Quote Generator</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Generate unique, personalized quotes on any topic with multiple writing styles and tones.</p>
+    </div>
+    <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;transition:all 0.3s" onmouseover="this.style.transform='translateY(-6px)';this.style.borderColor='var(--glass-border)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+      <div style="font-size:2.5rem;margin-bottom:16px">🔥</div>
+      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:8px">Streak Tracking</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Build a daily reading habit. Track your streak, see your progress, and stay motivated to return.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ═══════════ FOOTER ════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">QuoteVerse</span>
+    <p class="footer-tagline">Inspiring one soul at a time, every single day.</p>
+    <div class="footer-links">
+      <a href="#hero"              class="footer-link">Home</a>
+      <a href="#explore"           class="footer-link">Explore</a>
+      <a href="#ai-section"        class="footer-link">AI Quotes</a>
+      <a href="#favorites-section" class="footer-link">Favorites</a>
+      <a href="#stats-section"     class="footer-link">My Journey</a>
+    </div>
+    <p class="footer-copy">© 2026 QuoteVerse. Crafted with ❤️ for daily inspiration.</p>
+  </div>
+</footer>
+
+<!-- ═══════════ FLOATING MUSIC PLAYER ════════════════════════ -->
+<aside id="music-player" aria-label="Ambient music player" role="complementary">
+  <button class="player-icon-btn" onclick="prevTrack()" aria-label="Previous track" title="Previous">⏮</button>
+  <button class="player-icon-btn play-btn" id="play-pause-btn" onclick="toggleMusic()" aria-label="Play/pause music">▶</button>
+  <button class="player-icon-btn" onclick="nextTrack()" aria-label="Next track" title="Next">⏭</button>
+  <div class="player-expand">
+    <div id="track-name" class="track-name">Peaceful Dawn</div>
+    <div id="track-status" class="track-status">⏸ Paused</div>
+  </div>
+  <div class="music-waves" aria-hidden="true">
+    <div class="music-bar" style="height:8px"></div>
+    <div class="music-bar" style="height:14px"></div>
+    <div class="music-bar" style="height:10px"></div>
+    <div class="music-bar" style="height:16px"></div>
+  </div>
+</aside>
+
+<!-- ═══════════ TOAST CONTAINER ══════════════════════════════ -->
+<div id="toast-container" role="alert" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ═══════════ AUTH MODAL ════════════════════════════════════ -->
+<div id="auth-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()" aria-label="Close">✕</button>
+    <h2 id="auth-modal-title" class="modal-title">Welcome to <span class="gradient-text">QuoteVerse</span></h2>
+    <p class="modal-sub">Sign in to save favorites, track your streak, and get personalized quotes</p>
+
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" data-tab="login"    role="tab" onclick="switchAuthTab('login')"   >Sign In</button>
+      <button class="auth-tab"        data-tab="register" role="tab" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+
+    <!-- Login -->
+    <form id="login-form" onsubmit="handleLogin(event)" novalidate>
+      <div class="social-login">
+        <button type="button" class="social-btn" onclick="showToast('Google login coming soon!','info')">
+          🌐 Google
+        </button>
+        <button type="button" class="social-btn" onclick="showToast('GitHub login coming soon!','info')">
+          🐙 GitHub
+        </button>
+      </div>
+      <div class="divider">or sign in with email</div>
+      <div class="form-row">
+        <label for="login-email">Email address</label>
+        <input id="login-email" type="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+      <div class="form-row">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:16px;font-size:1rem;margin-top:8px">Sign In</button>
+    </form>
+
+    <!-- Register -->
+    <form id="register-form" onsubmit="handleRegister(event)" novalidate style="display:none">
+      <div class="form-row">
+        <label for="reg-name">Your name</label>
+        <input id="reg-name" type="text" placeholder="Alex Johnson" autocomplete="name" required />
+      </div>
+      <div class="form-row">
+        <label for="reg-email">Email address</label>
+        <input id="reg-email" type="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+      <div class="form-row">
+        <label for="reg-pass">Choose a password</label>
+        <input id="reg-pass" type="password" placeholder="Min 8 characters" autocomplete="new-password" required minlength="8" />
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:16px;font-size:1rem;margin-top:8px">Create Account ✨</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════ IMAGE GENERATOR MODAL ════════════════════════ -->
+<div id="image-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="image-modal-title">
+  <div class="modal" id="image-modal" style="max-width:700px">
+    <button class="modal-close" onclick="closeImageModal()" aria-label="Close">✕</button>
+    <h2 id="image-modal-title" class="modal-title">🖼️ Quote Image <span class="gradient-text">Creator</span></h2>
+    <p class="modal-sub">Choose a theme and download a beautiful shareable image</p>
+
+    <canvas id="quote-canvas" width="1200" height="630" aria-label="Quote image preview" style="width:100%;border-radius:var(--r-lg);margin-bottom:20px"></canvas>
+
+    <div style="margin-bottom:16px">
+      <p class="form-label" style="margin-bottom:10px">Choose Theme</p>
+      <div class="canvas-controls" style="flex-wrap:wrap;gap:8px">
+        <button class="canvas-theme-btn active" data-theme="cosmic"  onclick="setCanvasTheme('cosmic')" >🌌 Cosmic</button>
+        <button class="canvas-theme-btn"        data-theme="sunset"  onclick="setCanvasTheme('sunset')" >🌅 Sunset</button>
+        <button class="canvas-theme-btn"        data-theme="ocean"   onclick="setCanvasTheme('ocean')"  >🌊 Ocean</button>
+        <button class="canvas-theme-btn"        data-theme="rose"    onclick="setCanvasTheme('rose')"   >🌹 Rose</button>
+        <button class="canvas-theme-btn"        data-theme="forest"  onclick="setCanvasTheme('forest')" >🌲 Forest</button>
+        <button class="canvas-theme-btn"        data-theme="minimal" onclick="setCanvasTheme('minimal')">⬜ Minimal</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="downloadCanvasImage()" style="padding:14px 32px;font-size:0.95rem">
+      ⬇️ Download Image
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════ STREAK CALENDAR INIT ═════════════════════════ -->
+<script>
+  // Inline streak calendar render before main JS loads
+  (function() {
+    const calendar = document.getElementById('streak-calendar');
+    if (!calendar) return;
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const today = new Date().getDay();
+    const lastVisit = localStorage.getItem('qv_last_visit');
+    const todayKey = new Date().toISOString().slice(0,10);
+    for (let i = 0; i < 7; i++) {
+      const dayIdx = (today - 6 + i + 7) % 7;
+      const isToday = i === 6;
+      const isVisited = isToday && lastVisit === todayKey;
+      const dot = document.createElement('div');
+      dot.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:6px`;
+      dot.innerHTML = `
+        <div style="width:36px;height:36px;border-radius:50%;border:2px solid ${isVisited||isToday?'#f59e0b':'rgba(255,255,255,0.1)'};background:${isVisited?'#f59e0b':isToday?'rgba(245,158,11,0.2)':'var(--surface)'};display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all 0.3s">
+          ${isVisited ? '🔥' : isToday ? '⭕' : '○'}
+        </div>
+        <span style="font-size:0.68rem;color:${isToday?'#f59e0b':'var(--text-muted)'};font-weight:${isToday?700:400}">${days[dayIdx]}</span>`;
+      calendar.appendChild(dot);
+    }
+  })();
+</script>
+
+<!-- ═══════════ HERO META SYNC ════════════════════════════════ -->
+<script>
+  // Sync hero meta counters immediately from localStorage
+  (function() {
+    const streak = localStorage.getItem('qv_streak') || '0';
+    const favs   = JSON.parse(localStorage.getItem('qv_favorites') || '[]');
+    const read   = localStorage.getItem('qv_total_read') || '0';
+    const sEl = document.getElementById('hero-streak');
+    const fEl = document.getElementById('hero-favcount');
+    const rEl = document.getElementById('hero-readcount');
+    const nEl = document.getElementById('nav-streak');
+    if (sEl) sEl.textContent = streak;
+    if (fEl) fEl.textContent = favs.length;
+    if (rEl) rEl.textContent = read;
+    if (nEl) nEl.textContent = streak;
+  })();
+</script>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+
+<!-- Post-load: sync hero meta with actual App state -->
+<script>
+  window.addEventListener('load', () => {
+    const sEl = document.getElementById('hero-streak');
+    const fEl = document.getElementById('hero-favcount');
+    const rEl = document.getElementById('hero-readcount');
+    const nEl = document.getElementById('nav-streak');
+    function syncHero() {
+      if (sEl) sEl.textContent = App.streak;
+      if (fEl) fEl.textContent = App.favorites.length;
+      if (rEl) rEl.textContent = App.totalRead;
+      if (nEl) nEl.textContent = App.streak;
+    }
+    syncHero();
+    setInterval(syncHero, 2000);
+
+    // Update auth button if user already logged in
+    if (typeof updateAuthBtn === 'function') updateAuthBtn();
+  });
+</script>
+
+</body>
+</html>
